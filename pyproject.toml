@@ -13,7 +13,11 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = ["web_api"]
+py-modules = ["web_api", "ammu_capabilities"]
+packages = ["ammu_web", "ammu_web.static"]
+
+[tool.setuptools.package-data]
+ammu_web = ["static/*"]
 
 [tool.vercel]
 entrypoint = "web_api:app"

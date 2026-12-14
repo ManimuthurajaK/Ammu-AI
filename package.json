@@ -1,0 +1,15 @@
+{
+  "name": "ammu-mobile-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild frontend/app.js --bundle --platform=browser --target=es2020 --format=esm --minify --outfile=ammu_web/static/app.js && node -e \"const fs = require('node:fs'); const file = 'ammu_web/static/app.js'; fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/[ \\\\t]+$/gm, ''));\""
+  },
+  "dependencies": {
+    "@elevenlabs/client": "^1.42.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

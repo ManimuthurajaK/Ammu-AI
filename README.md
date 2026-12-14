@@ -101,26 +101,65 @@ analysis instead of a reply, Ammu surfaces the source snippet/page text rather t
 asking another model to invent a summary. If the fallback model is unavailable,
 Ammu asks you to retry in English.
 
-This is a Python project; `npm install` and `npm run dev` do not apply because there
-is no `package.json`.
+The API is a Python project. The small browser client uses npm to bundle the
+ElevenLabs browser SDK; it does not run a separate `npm run dev` server.
 
-## Vercel chat API
+## Mobile browser voice app
 
-The command-line assistant is not itself a serverless handler. Vercel is explicitly
-configured to load the FastAPI app from `web_api.py`. Deploy the repository to Vercel
-and set these project environment variables:
+The Vercel app serves a mobile voice PWA. It uses ElevenLabs Scribe v3 Live
+for Tamil/English transcription and the configured ElevenLabs voice for replies.
+Microphone capture requires HTTPS (or localhost while developing) and a user gesture.
+The browser app asks for permission only after you tap **Start conversation** and
+stops listening when the page is backgrounded or you tap **Stop**. It uses browser
+echo cancellation, noise suppression, and automatic gain control; keep the app
+foregrounded for continuous conversation.
+
+The web app supports chat, public web search/read, opening validated HTTPS links,
+and notes/reminders saved in that browser's local storage. Notes and reminders
+require tapping **Save** before they are stored. Reminder alerts are best-effort
+and require the page to remain open; mobile browsers may suspend background pages.
+Launching native Android apps remains a Termux-only action.
+
+To run the PWA locally, install the requirements and serve the FastAPI app:
+
+```powershell
+python -m pip install -r requirements.txt
+npm install
+npm run build
+python -m uvicorn web_api:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://localhost:8000` on the same device. For testing from a phone, use a
+trusted HTTPS development tunnel; a plain LAN IP address is not a secure context.
+
+## Vercel API and environment
+
+Vercel loads the FastAPI app from `web_api.py`, which serves both the PWA and the
+protected API. Add the following values in **Vercel → Project → Settings →
+Environment Variables** for both **Production** and **Preview**. Do not upload `.env`
+as a file or paste secrets into chat:
 
 - `OPENAI_COMPATIBLE_BASE_URL`: HTTPS base URL for a reachable OpenAI-compatible
-  chat-completions provider (for example, ending in `/v1`).
-- `OPENAI_COMPATIBLE_API_KEY`: provider key, if required.
+  chat-completions provider (for example, ending in `/v1`); required.
+- `OPENAI_COMPATIBLE_API_KEY`: provider key, if required by that provider.
 - `MODEL`: a model supported by that provider.
-- `AMMU_API_TOKEN`: a long, random bearer token to protect the chat endpoint.
+- `AMMU_API_TOKEN`: a random bearer token to protect chat, transcription-token, and
+  speech endpoints. Enter the same token into the PWA; it is held only in the open
+  browser tab and is not saved.
+- `ELEVENLABS_API_KEY`: server-side key for Scribe transcription and TTS.
+- `ELEVENLABS_VOICE_ID`: the voice ID to use for spoken replies.
 
-The protected `POST /api/chat` endpoint accepts `{"text":"..."}` and optionally a
-short `history` array containing only `user` and `assistant` messages. Send
-`Authorization: Bearer <AMMU_API_TOKEN>`. The hosted API is text-only and chat-only:
-it cannot access the Windows microphone, local Ollama instance, desktop apps, or files.
-Do not point a public deployment at an unauthenticated model service.
+`GEMINI_API_KEY` is not read directly by the current hosted API. If using Gemini,
+configure its OpenAI-compatible endpoint in `OPENAI_COMPATIBLE_BASE_URL` and its key
+as `OPENAI_COMPATIBLE_API_KEY`. The local `.env` is ignored by Git and is not
+synchronized to Vercel. After changing environment variables, redeploy from Vercel.
+
+The browser uses `POST /api/assistant`, `/api/scribe-token`, and `/api/tts`; all
+require `Authorization: Bearer <AMMU_API_TOKEN>`. `GET /api/health` reports only
+whether required settings are present, never their values. Web search/read are
+restricted to public HTTPS pages. Open links, notes, and reminders are returned as
+pending actions; the user must tap to open or save. The hosted app cannot access
+desktop files/apps or run arbitrary commands.
 
 ## Secure Android / Termux mode
 

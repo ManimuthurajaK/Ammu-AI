@@ -1,5 +1,7 @@
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.error import HTTPError
 
 import ammu_free
 
@@ -228,6 +230,46 @@ def test_speak_does_not_send_tamil_to_english_local_voice(monkeypatch):
 
     assert spoken == []
     assert ammu_free._tts_engine is None
+
+
+def test_speak_logs_elevenlabs_http_error_details(monkeypatch, caplog):
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key")
+    monkeypatch.setattr(ammu_free, "_elevenlabs_warning_logged", False)
+    monkeypatch.setattr(ammu_free, "_tts_engine", None)
+    spoken = []
+
+    def fail_speak(text, api_key, voice_id):
+        raise HTTPError(
+            "https://api.elevenlabs.io",
+            400,
+            "Bad Request",
+            {},
+            BytesIO(
+                b'{"detail":{"status":"invalid_voice_id",'
+                b'"message":"Voice is unavailable"}}'
+            ),
+        )
+
+    class FakeEngine:
+        def setProperty(self, name, value):
+            pass
+
+        def getProperty(self, name):
+            return []
+
+        def say(self, text):
+            spoken.append(text)
+
+        def runAndWait(self):
+            pass
+
+    monkeypatch.setattr(ammu_free, "_speak_elevenlabs", fail_speak)
+    monkeypatch.setattr(ammu_free.pyttsx3, "init", lambda: FakeEngine())
+
+    ammu_free.speak("Hello")
+
+    assert "Voice is unavailable" in caplog.text
+    assert spoken == ["Hello"]
 
 
 def test_clone_voice_requires_elevenlabs_api_key(monkeypatch):

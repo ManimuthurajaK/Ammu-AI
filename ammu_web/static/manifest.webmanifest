@@ -1,0 +1,10 @@
+{
+  "name": "Ammu Voice Assistant",
+  "short_name": "Ammu",
+  "description": "Tamil, English, and Tanglish voice conversation with Ammu.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "lang": "en"
+}

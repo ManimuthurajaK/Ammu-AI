@@ -1,0 +1,136 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b1020;
+  color: #f7f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% -20%, #28234a, #0b1020 48%);
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+
+.shell {
+  width: min(100% - 28px, 720px);
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom));
+}
+
+.topbar, .section-heading, .token-row, .controls, .text-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar { margin: 8px 2px 20px; }
+.eyebrow { color: #aaa4ff; font-size: .68rem; letter-spacing: .16em; margin: 0 0 3px; }
+h1 { font-size: 1.8rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 0 14px; }
+
+.status {
+  border: 1px solid #45435c;
+  border-radius: 999px;
+  color: #d3d0e7;
+  font-size: .78rem;
+  padding: 7px 11px;
+}
+.status[data-state="active"] { border-color: #53d7a3; color: #80f2c2; }
+.status[data-state="error"] { border-color: #f47e87; color: #ffafb4; }
+
+.card {
+  background: rgba(23, 28, 48, .9);
+  border: 1px solid #292f4b;
+  border-radius: 18px;
+  margin: 14px 0;
+  padding: 18px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
+}
+
+label { color: #e4e2f2; font-size: .88rem; }
+input {
+  background: #0d1325;
+  border: 1px solid #3c4260;
+  border-radius: 11px;
+  color: #fff;
+  min-width: 0;
+  padding: 12px 13px;
+  width: 100%;
+}
+input:focus { border-color: #a39aff; outline: 2px solid #7970de55; }
+
+button {
+  border: 0;
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+.primary { background: #8c82ff; color: #111125; font-weight: 700; }
+.secondary { background: #303752; color: #f4f3ff; }
+.quiet { background: transparent; color: #c6c2ff; padding: 8px; }
+
+.token-row { margin-top: 8px; }
+.token-row button { flex: 0 0 auto; }
+.hint { color: #a7aec6; font-size: .78rem; line-height: 1.5; margin: 10px 0 0; }
+
+.voice { text-align: center; padding: 22px 18px; }
+.voice-orb {
+  align-items: center;
+  background: radial-gradient(circle, #aaa2ff 0, #7568e9 46%, #413b85 72%);
+  border-radius: 50%;
+  box-shadow: 0 0 45px #8c82ff44;
+  display: flex;
+  height: 92px;
+  justify-content: center;
+  margin: 2px auto 16px;
+  width: 92px;
+}
+.voice-orb span { background: #fff; border-radius: 50%; height: 21px; width: 21px; }
+.voice-orb[data-active="true"] { animation: pulse 1.8s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 14px #8c82ff20, 0 0 58px #8c82ff88; } }
+.live-transcript { color: #eeeefe; min-height: 2.8em; line-height: 1.45; }
+.controls { justify-content: center; margin-top: 16px; }
+
+.messages, .saved-items { list-style: none; margin: 0; padding: 0; }
+.messages { display: grid; gap: 10px; max-height: 48vh; overflow-y: auto; }
+.message {
+  border-radius: 13px;
+  line-height: 1.45;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+  padding: 11px 13px;
+  white-space: pre-wrap;
+}
+.message.user { background: #39365e; justify-self: end; }
+.message.assistant { background: #242b42; justify-self: start; }
+.message .action { display: block; margin-top: 9px; }
+a.action { color: #c3bdff; }
+button.action { background: #5550a0; color: white; }
+.text-form { margin-top: 14px; }
+.text-form input { flex: 1; }
+#audio-player { display: block; margin-top: 12px; width: 100%; }
+#audio-player[hidden] { display: none; }
+
+.saved-items { display: grid; gap: 9px; }
+.saved-item { background: #101629; border-radius: 10px; padding: 10px 12px; }
+.saved-item time { color: #a7aec6; display: block; font-size: .75rem; margin-top: 5px; }
+footer { color: #8f97b0; font-size: .72rem; line-height: 1.45; padding: 4px 5px; }
+.sr-only { height: 1px; margin: -1px; overflow: hidden; position: absolute; width: 1px; clip: rect(0, 0, 0, 0); }
+
+@media (max-width: 420px) {
+  .card { padding: 15px; }
+  .token-row { align-items: stretch; flex-direction: column; }
+  .token-row button { width: 100%; }
+  .section-heading { align-items: flex-start; }
+}

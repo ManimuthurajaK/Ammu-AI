@@ -186,6 +186,29 @@ def _speak_elevenlabs(text: str, api_key: str, voice_id: str) -> None:
             temp_path.unlink(missing_ok=True)
 
 
+def _elevenlabs_http_error_message(error: HTTPError) -> str:
+    try:
+        body = error.read(4096)
+    except OSError:
+        return str(error)
+    if not body:
+        return str(error)
+
+    try:
+        payload = json.loads(body)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return str(error)
+    if not isinstance(payload, dict):
+        return str(error)
+
+    detail = payload.get("detail", payload.get("error", payload.get("message")))
+    if isinstance(detail, dict):
+        detail = detail.get("message") or detail.get("status")
+    if not isinstance(detail, str) or not detail.strip():
+        return str(error)
+    return f"{error}: {detail.strip()[:400]}"
+
+
 def _update_dotenv_value(key: str, value: str) -> None:
     env_path = Path(__file__).resolve().parent / ".env"
     lines = env_path.read_text(encoding="utf-8-sig").splitlines() if env_path.exists() else []
@@ -331,7 +354,14 @@ def _speak_unlocked(text: str, voice_enabled: bool) -> None:
                 text, api_key, voice_id or DEFAULT_ELEVENLABS_VOICE_ID
             )
             return
-        except (HTTPError, URLError, OSError, RuntimeError, ValueError) as exc:
+        except HTTPError as exc:
+            if not _elevenlabs_warning_logged:
+                logger.warning(
+                    "ElevenLabs TTS failed; using local speech instead: %s",
+                    _elevenlabs_http_error_message(exc),
+                )
+                _elevenlabs_warning_logged = True
+        except (URLError, OSError, RuntimeError, ValueError) as exc:
             if not _elevenlabs_warning_logged:
                 logger.warning(
                     "ElevenLabs TTS failed; using local speech instead: %s", exc

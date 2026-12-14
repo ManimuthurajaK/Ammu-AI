@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="Talk with Ammu in Tamil, English, or Tanglish.">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/assets/app.css">
+    <title>Ammu Voice</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR VOICE ASSISTANT</p>
+          <h1>Ammu</h1>
+        </div>
+        <span id="status" class="status" role="status">Not connected</span>
+      </header>
+
+      <section class="setup card" aria-label="Connection setup">
+        <label for="api-token">Ammu API token</label>
+        <div class="token-row">
+          <input id="api-token" type="password" autocomplete="off" placeholder="Enter your Vercel AMMU_API_TOKEN">
+          <button id="save-token" class="secondary" type="button">Use token</button>
+        </div>
+        <p class="hint">Token stays in this tab only. It is not stored in browser storage.</p>
+      </section>
+
+      <section class="voice card" aria-label="Voice conversation">
+        <div class="voice-orb" aria-hidden="true"><span></span></div>
+        <p id="live-transcript" class="live-transcript">Tap Start and speak naturally in Tamil, English, or Tanglish.</p>
+        <div class="controls">
+          <button id="start" class="primary" type="button">Start conversation</button>
+          <button id="stop" class="secondary" type="button" disabled>Stop</button>
+        </div>
+        <p class="hint">Mic is active only while this page is open and the conversation is started.</p>
+      </section>
+
+      <section class="card chat-card" aria-label="Conversation">
+        <h2>Conversation</h2>
+        <ol id="messages" class="messages" aria-live="polite"></ol>
+        <form id="text-form" class="text-form">
+          <label class="sr-only" for="text-input">Type a message</label>
+          <input id="text-input" maxlength="4000" placeholder="Type a message…" autocomplete="off">
+          <button class="primary" type="submit">Send</button>
+        </form>
+        <audio id="audio-player" controls playsinline hidden></audio>
+      </section>
+
+      <section class="card saved-card" aria-label="Saved notes and reminders">
+        <div class="section-heading">
+          <h2>On this device</h2>
+          <button id="enable-notifications" class="quiet" type="button">Enable notifications</button>
+        </div>
+        <p class="hint">Notes and reminders stay in this browser. Reminder alerts require this page to be open.</p>
+        <ul id="saved-items" class="saved-items"></ul>
+      </section>
+
+      <footer>
+        <p>Voice audio is sent to ElevenLabs for transcription. Ammu sends recognized text to the configured model provider.</p>
+      </footer>
+    </main>
+    <script type="module" src="/assets/app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        navigator.serviceWorker.register("/service-worker.js").catch((error) => {
+          console.warn("Ammu offline app shell could not be registered.", error);
+        });
+      }
+    </script>
+  </body>
+</html>
