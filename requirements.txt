@@ -1,0 +1,11 @@
+ollama>=0.4.0
+httpx>=0.27.0
+python-dotenv>=1.0.0
+PyYAML>=6.0
+psutil>=6.0.0
+pyttsx3>=2.98
+SpeechRecognition>=3.10.0
+PyAudio>=0.2.14
+pydub>=0.25.1
+imageio-ffmpeg>=0.6.0
+pytest>=8.0.0

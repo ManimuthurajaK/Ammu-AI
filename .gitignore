@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+logs/
+workspace/
+reference/
+api_keys.json
+# Local secrets written by `elevenlabs onboard`
+/.env
