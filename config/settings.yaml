@@ -1,0 +1,12 @@
+model: qwen3:4b
+languages:
+  - en
+  - ta
+voice:
+  wake_word: "Hey Ammu"
+  push_to_talk: "F2"
+  tts: pyttsx3
+permissions:
+  read_only: auto
+  write_open_send: ask_once
+  destructive_external_financial: ask_every_time
