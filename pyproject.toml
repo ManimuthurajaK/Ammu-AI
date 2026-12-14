@@ -7,6 +7,13 @@ name = "jarvis-ultimate"
 version = "0.1.0"
 description = "A local-first voice-driven Windows personal AI agent"
 requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.117.1",
+    "httpx>=0.27.0",
+]
+
+[tool.setuptools]
+py-modules = ["web_api"]
 
 [tool.vercel]
 entrypoint = "web_api:app"
