@@ -104,6 +104,24 @@ Ammu asks you to retry in English.
 This is a Python project; `npm install` and `npm run dev` do not apply because there
 is no `package.json`.
 
+## Vercel chat API
+
+The command-line assistant is not itself a serverless handler. Vercel is explicitly
+configured to load the FastAPI app from `web_api.py`. Deploy the repository to Vercel
+and set these project environment variables:
+
+- `OPENAI_COMPATIBLE_BASE_URL`: HTTPS base URL for a reachable OpenAI-compatible
+  chat-completions provider (for example, ending in `/v1`).
+- `OPENAI_COMPATIBLE_API_KEY`: provider key, if required.
+- `MODEL`: a model supported by that provider.
+- `AMMU_API_TOKEN`: a long, random bearer token to protect the chat endpoint.
+
+The protected `POST /api/chat` endpoint accepts `{"text":"..."}` and optionally a
+short `history` array containing only `user` and `assistant` messages. Send
+`Authorization: Bearer <AMMU_API_TOKEN>`. The hosted API is text-only and chat-only:
+it cannot access the Windows microphone, local Ollama instance, desktop apps, or files.
+Do not point a public deployment at an unauthenticated model service.
+
 ## Secure Android / Termux mode
 
 The Android route keeps the model and files on the phone. It uses a localhost

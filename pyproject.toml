@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-ultimate"
+version = "0.1.0"
+description = "A local-first voice-driven Windows personal AI agent"
+requires-python = ">=3.11"
+
+[tool.vercel]
+entrypoint = "web_api:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
